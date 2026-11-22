@@ -1,0 +1,14 @@
+code,name,action,description
+1,KW_IF,emit,keyword if
+2,KW_INT,emit,keyword int
+3,ID,emit,identifier
+4,INT_LIT,emit,integer literal
+5,PLUS,emit,plus operator
+6,LPAREN,emit,left parenthesis
+7,RPAREN,emit,right parenthesis
+8,WS,skip,white space
+9,ASSIGN,emit,assignment operator
+10,COMMENT,skip,comment
+11,FLOAT_LIT,emit,floating point literal
+90,ILLEGAL_CHAR,error,illegal character
+91,UNTERMINATED_COMMENT,error,unterminated block comment

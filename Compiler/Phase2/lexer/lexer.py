@@ -1,14 +1,25 @@
+
 import ply.lex as lex
 from .tokens import tokens, reserved
-
-errors = []
 
 
 def find_column(text, pos):
     last_newline = text.rfind('\n', 0, pos)
+
     if last_newline < 0:
         return pos + 1
+
     return pos - last_newline
+
+
+def t_STRING_LIT(t):
+    r'"[^"\n]*"'
+    return t
+
+
+def t_CHAR_LIT(t):
+    r"'[^'\n]'"
+    return t
 
 
 def t_BLOCK_COMMENT(t):
@@ -22,13 +33,23 @@ def t_LINE_COMMENT(t):
 
 def t_UNTERMINATED_COMMENT(t):
     r'/\*[\s\S]*'
-    errors.append({
+    t.lexer.errors.append({
         'line': t.lineno,
         'column': find_column(t.lexer.lexdata, t.lexpos),
         'character': '/*',
         'message': 'Comment not closed',
     })
     t.lexer.lineno += t.value.count('\n')
+
+
+def t_UNEXPECTED_COMMENT_END(t):
+    r'\*/'
+    t.lexer.errors.append({
+        'line': t.lineno,
+        'column': find_column(t.lexer.lexdata, t.lexpos),
+        'character': '*/',
+        'message': 'Unexpected comment closing',
+    })
 
 
 def t_FLOAT_LIT(t):
@@ -44,16 +65,6 @@ def t_INT_LIT(t):
 def t_ID(t):
     r'[A-Za-z_][A-Za-z0-9_]*'
     t.type = reserved.get(t.value, 'ID')
-    return t
-
-
-def t_STRING_LIT(t):
-    r'"[^"\n]*"'
-    return t
-
-
-def t_CHAR_LIT(t):
-    r"'[^'\n]'"
     return t
 
 
@@ -90,7 +101,7 @@ t_ignore = ' \t\r'
 
 
 def t_error(t):
-    errors.append({
+    t.lexer.errors.append({
         'line': t.lineno,
         'column': find_column(t.lexer.lexdata, t.lexpos),
         'character': t.value[0],
@@ -100,13 +111,16 @@ def t_error(t):
 
 
 lexer = lex.lex()
+lexer.errors = []
 
 
 def scan(text):
-    errors.clear()
+    lexer.errors = []
     lexer.lineno = 1
     lexer.input(text)
+
     result = []
+
     for tok in iter(lexer.token, None):
         result.append({
             'type': tok.type,
@@ -114,4 +128,5 @@ def scan(text):
             'line': tok.lineno,
             'column': find_column(text, tok.lexpos),
         })
-    return result, list(errors)
+
+    return result, list(lexer.errors)

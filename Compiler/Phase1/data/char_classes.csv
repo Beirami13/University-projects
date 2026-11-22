@@ -1,0 +1,19 @@
+class_id,class_name,chars,description
+c1,LETTER_I,i,letter i
+c2,LETTER_F,f,letter f
+c3,LETTER_N,n,letter n
+c4,LETTER_T,t,letter t
+c5,OTHER_LETTER,a..d g..h j..m o..s u..z A..D F..Z _,other letters and underscore
+c6,DIGIT,0..9,decimal digit
+c7,PLUS,+,plus sign
+c8,STAR,*,"asterisk, used only inside block comments"
+c9,LPAREN,(,left parenthesis
+c10,RPAREN,),right parenthesis
+c11,BLANK,<SPACE> <TAB> <CR>,"space, tab, carriage return"
+c12,SLASH,/,"slash, start of a comment"
+c13,EQUAL,=,equal sign
+c14,NEWLINE,<LF>,line feed
+c15,OTHER,<DEFAULT>,any other character
+c16,DOT,.,decimal point
+c17,EXPONENT,e E,letter e or E
+c18,MINUS,-,minus sign in an exponent
