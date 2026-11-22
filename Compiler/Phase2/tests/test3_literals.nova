@@ -1,0 +1,6 @@
+n = 0x1F + 42
+f = 3.5e+2 + 0.25
+b = true
+c = 'a'
+s = "abc"
+t = false

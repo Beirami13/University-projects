@@ -1,0 +1,19 @@
+حالت DFA,مجموعه حالت‌های NFA,توکن پذیرش
+S0,"{id1, if1, int1, num1, q0, ws1}",-
+S1,"{id2, if2, int2}",ID
+S2,{id2},ID
+S3,{num2},INT_LIT
+S4,{plus},PLUS
+S5,{mul},MUL
+S6,{lparen},LPAREN
+S7,{rparen},RPAREN
+S8,{ws2},WS
+S9,{slash1},-
+S10,{assign},ASSIGN
+S11,"{id2, if3}",KW_IF
+S12,"{id2, int3}",ID
+S13,{block_body},-
+S14,{line_comment},COMMENT
+S15,"{id2, int4}",KW_INT
+S16,{block_star},-
+S17,{block_end},COMMENT

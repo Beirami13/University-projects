@@ -1,0 +1,6 @@
+func main (int a) {
+    if (a) { return a; } elif (a) { break; } else { continue; }
+    while (a) { print(a); }
+    for (a) { input(a); }
+    foreach (int v in list) { }
+}

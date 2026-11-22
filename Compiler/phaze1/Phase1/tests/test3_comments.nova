@@ -1,0 +1,6 @@
+// this is a comment
+x = 5
+
+/* multi
+line */
+y = 10
