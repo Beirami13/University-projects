@@ -12,14 +12,38 @@ def find_column(text, pos):
     return pos - last_newline
 
 
+def add_error(t, message, character=None):
+    t.lexer.errors.append({
+        'line': t.lineno,
+        'column': find_column(t.lexer.lexdata, t.lexpos),
+        'character': t.value if character is None else character,
+        'message': message,
+    })
+
+
 def t_STRING_LIT(t):
-    r'"[^"\n]*"'
+    r'"([^"\\\n]|\\.)*"'
     return t
+
+
+def t_UNTERMINATED_STRING(t):
+    r'"([^"\\\n]|\\.)*(?=\n|$)'
+    add_error(t, 'Unterminated string literal')
 
 
 def t_CHAR_LIT(t):
-    r"'[^'\n]'"
+    r"'([^'\\\n]|\\.)'"
     return t
+
+
+def t_INVALID_CHAR_LIT(t):
+    r"'([^'\\\n]|\\.)*'"
+    add_error(t, 'Invalid character literal')
+
+
+def t_UNTERMINATED_CHAR(t):
+    r"'([^'\\\n]|\\.)*(?=\n|$)"
+    add_error(t, 'Unterminated character literal')
 
 
 def t_BLOCK_COMMENT(t):
@@ -27,29 +51,46 @@ def t_BLOCK_COMMENT(t):
     t.lexer.lineno += t.value.count('\n')
 
 
+def t_UNTERMINATED_COMMENT(t):
+    r'/\*[\s\S]*'
+    add_error(t, 'Comment not closed', '/*')
+    t.lexer.lineno += t.value.count('\n')
+
+
 def t_LINE_COMMENT(t):
     r'//[^\n]*'
 
 
-def t_UNTERMINATED_COMMENT(t):
-    r'/\*[\s\S]*'
-    t.lexer.errors.append({
-        'line': t.lineno,
-        'column': find_column(t.lexer.lexdata, t.lexpos),
-        'character': '/*',
-        'message': 'Comment not closed',
-    })
-    t.lexer.lineno += t.value.count('\n')
-
-
 def t_UNEXPECTED_COMMENT_END(t):
     r'\*/'
-    t.lexer.errors.append({
-        'line': t.lineno,
-        'column': find_column(t.lexer.lexdata, t.lexpos),
-        'character': '*/',
-        'message': 'Unexpected comment closing',
-    })
+    add_error(t, 'Unexpected comment closing')
+
+
+def t_INVALID_HEX(t):
+    r'0[xX](?:[0-9a-fA-F]*[G-Zg-z_][A-Za-z0-9_]*|[0-9a-fA-F]+)'
+    add_error(t, 'Invalid hexadecimal number')
+
+
+def t_INVALID_NUMBER(t):
+    r'''(?:
+        [0-9]+\.[0-9]*[A-Za-z_][A-Za-z0-9_]*
+        |
+        [0-9]+[A-Za-z_][A-Za-z0-9_]*
+        |
+        [0-9]+\.[0-9]*\.[0-9A-Za-z_.]*
+        |
+        \.\.[0-9A-Za-z_.]*
+        |
+        \.[0-9][0-9A-Za-z_.]*
+        |
+        [0-9]+[eE][+-]?[A-Za-z0-9_]*
+    )'''
+    add_error(t, 'Invalid numeric literal')
+
+
+def t_INVALID_SEQUENCE(t):
+    r"""[^A-Za-z0-9_\s+\-*/%=!<>&|(){}\[\],;'"][A-Za-z0-9_@#$\.]*"""
+    add_error(t, 'Invalid token')
 
 
 def t_FLOAT_LIT(t):
@@ -58,7 +99,7 @@ def t_FLOAT_LIT(t):
 
 
 def t_INT_LIT(t):
-    r'0x[0-9a-fA-F]+|[0-9]+'
+    r'0[xX][0-9a-fA-F]+|[0-9]+'
     return t
 
 
@@ -68,50 +109,53 @@ def t_ID(t):
     return t
 
 
-def t_newline(t):
-    r'\n+'
-    t.lexer.lineno += len(t.value)
+t_EQ = r'=='
+t_NE = r'!='
+t_LE = r'<='
+t_GE = r'>='
 
+t_AND = r'&&'
+t_OR = r'\|\|'
 
 t_PLUS = r'\+'
 t_MINUS = r'-'
 t_TIMES = r'\*'
 t_DIVIDE = r'/'
 t_MOD = r'%'
+
 t_ASSIGN = r'='
-t_EQ = r'=='
-t_NE = r'!='
+
 t_LT = r'<'
-t_LE = r'<='
 t_GT = r'>'
-t_GE = r'>='
-t_AND = r'&&'
-t_OR = r'\|\|'
 t_NOT = r'!'
+
 t_LPAREN = r'\('
 t_RPAREN = r'\)'
+
 t_LBRACE = r'\{'
 t_RBRACE = r'\}'
+
 t_LBRACKET = r'\['
 t_RBRACKET = r'\]'
+
 t_COMMA = r','
 t_SEMI = r';'
+
+
+def t_newline(t):
+    r'\n+'
+    t.lexer.lineno += len(t.value)
+
 
 t_ignore = ' \t\r'
 
 
 def t_error(t):
-    t.lexer.errors.append({
-        'line': t.lineno,
-        'column': find_column(t.lexer.lexdata, t.lexpos),
-        'character': t.value[0],
-        'message': 'Bad character',
-    })
+    add_error(t, 'Bad character', t.value[0])
     t.lexer.skip(1)
 
 
 lexer = lex.lex()
-lexer.errors = []
 
 
 def scan(text):

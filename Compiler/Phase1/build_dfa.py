@@ -53,15 +53,7 @@ TOKENS = [
     (91, "UNTERMINATED_COMMENT", "error", "unterminated block comment"),
 ]
 PRIORITY = {"KW_IF": 1, "KW_INT": 1, "ID": 2}
-
-# ----------------------------------------------------------------------
-# Thompson construction
-# Every fragment has exactly one start state and one accept state.
-# Rules used: single symbol, concatenation, union, star, plus, optional.
-# A "symbol" here is a character class (a set of class ids such as
-# {c1,c2,...}); it is the shorthand for a union of single-class symbols.
-# ----------------------------------------------------------------------
-EDGES = []  # (src, dst, set_of_classes or None for epsilon)
+EDGES = []
 _counter = [0]
 
 
@@ -235,7 +227,6 @@ def label(states):
 
 
 def build_dfa():
-    """Subset construction, then merge equivalent states."""
     start = closure({START})
     states, indexes = [start], {start: 0}
     transitions, queue = {}, deque([start])
@@ -265,7 +256,6 @@ def stuck_action(group, i):
 
 
 def minimize(states, rows):
-    """Merge states with the same token, label, stop rule and behaviour."""
     info = [(accepting(g), label(g), stuck_action(g, i)) for i, g in enumerate(states)]
     block = {}
     part = []
@@ -280,7 +270,6 @@ def minimize(states, rows):
         if len(sig) == len(set(part)):
             break
         part = new_part
-    # renumber in breadth-first order from the start state
     order, seen, queue = [], {part[0]: 0}, deque([0])
     rep = {}
     for i, p in enumerate(part):
